@@ -374,3 +374,4 @@ final patient = widget.patient;
     );
 }
 }
+"# nursing-journal" 

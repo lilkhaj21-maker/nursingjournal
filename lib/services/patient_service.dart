@@ -45,6 +45,10 @@ class PatientService {
     await patients.doc(patient.id).update(patient.toMap());
   }
 
+  Future<void> deletePatient(String id) async {
+    await FirebaseFirestore.instance.collection('patients').doc(id).delete();
+  }
+
   Future<void> addMedication(String patientId, Medication med) async {
     await patients
         .doc(patientId)

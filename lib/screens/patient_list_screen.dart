@@ -51,21 +51,74 @@ class _PatientListScreenState extends State<PatientListScreen> {
             itemCount: patients.length,
             itemBuilder: (context, i) {
               final p = patients[i];
-              return ListTile(
-                title: Text(p.name),
-                subtitle: Text('${p.age} • ${p.gender}'),
-                trailing: const Icon(Icons.chevron_right),
+              return Card(
+                child: ListTile(
+                  title: Text(p.name),
+                  subtitle: Text('${p.age} • ${p.gender}'),
+
+                 trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.edit, color: Colors.blue),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => AddPatientScreen(
+                              patientId: p.id,
+                              existingData: {
+                                "name": p.name,
+                                "age": p.age,
+                                "gender": p.gender,
+                                "diagnosis": p.diagnosis,
+                                "notes": p.notes,
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.red),
+                      onPressed: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text("Delete Patient"),
+                            content: Text("Are you sure you want to delete ${p.name}?"),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, false),
+                                child: const Text("Cancel"),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, true),
+                                child: const Text("Delete", style: TextStyle(color: Colors.red)),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirm == true) {
+                          await _service.deletePatient(p.id);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (_) => PatientDetailScreen(patientId: p.id),
                   ),
                 ),
-              );
-            },
-          );
-        },
-      ),
+              ),
+            );
+          },
+        );
+      },
+    ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.push(
           context,

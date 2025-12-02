@@ -5,7 +5,14 @@ import '../models/patient.dart';
 import '../services/patient_service.dart';
 
 class AddPatientScreen extends StatefulWidget {
-  const AddPatientScreen({super.key});
+  final String? patientId;
+  final Map<String, dynamic>? existingData;
+
+  const AddPatientScreen({
+    super.key,
+    this.patientId,
+    this.existingData,
+  });
 
   @override
   State<AddPatientScreen> createState() => _AddPatientScreenState();
@@ -19,6 +26,21 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
   final _diagCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
   final PatientService _service = PatientService();
+
+  bool get isEditing => widget.patientId != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (isEditing) {
+      final data = widget.existingData!;
+      _nameCtrl.text = data["name"] ?? "";
+      _ageCtrl.text = "${data["age"] ?? ""}";
+      _genderCtrl.value = data["gender"] ?? "Male";
+      _diagCtrl.text = data["diagnosis"] ?? "";
+      _notesCtrl.text = data["notes"] ?? "";
+    }
+  }
 
   @override
   void dispose() {
@@ -34,7 +56,7 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final patient = Patient(
-      id: '',
+      id: isEditing ? widget.patientId! : "",
       userId: FirebaseAuth.instance.currentUser!.uid,
       name: _nameCtrl.text.trim(),
       age: int.tryParse(_ageCtrl.text.trim()) ?? 0,
@@ -43,14 +65,20 @@ class _AddPatientScreenState extends State<AddPatientScreen> {
       notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
     );
 
+    if (isEditing) {
+      await _service.updatePatient(patient);
+    } else {
     await _service.addPatient(patient);
+    }
     if (mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Patient')),
+      appBar: AppBar(
+        title: Text(isEditing ? 'Edit Patient' : 'Add Patient'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Form(
